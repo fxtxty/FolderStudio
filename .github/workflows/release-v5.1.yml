@@ -1,0 +1,27 @@
+name: Release Windows V5.1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-v5.1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create release with portable Windows executable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s FolderStudio-V5.1.exe
+          sha256sum FolderStudio-V5.1.exe
+          if gh release view v5.1 >/dev/null 2>&1; then
+            gh release upload v5.1 FolderStudio-V5.1.exe
+          else
+            gh release create v5.1 FolderStudio-V5.1.exe --target "$GITHUB_SHA" --title "Folder Studio V5.1" --notes "Version portable Windows 64 bits : téléchargez FolderStudio-V5.1.exe et lancez-le. Actualisation accélérée des icônes, mise en cache des icônes déjà utilisées et conservation des 54 icônes. Le résultat visuel dépend de l'Explorateur Windows."
+          fi
